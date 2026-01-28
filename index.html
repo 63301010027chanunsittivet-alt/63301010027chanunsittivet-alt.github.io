@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSS-Rank Status V12 (Compact Layout)</title>
+    <style>
+        :root {
+            --window-bg: rgba(5, 12, 20, 0.98);
+            --border-gold: #ffd700;
+            --text-cyan: #00f2ff;
+            --text-white: #ffffff;
+            --accent-red: #ff3e3e;
+            --point-green: #00ff88;
+            --equip-purple: #c300ff;
+            --percent-orange: #ff9d00;
+            --hp-color: #ff4d4d;
+            --mp-color: #4d94ff;
+        }
+
+        body {
+            background-color: #020508;
+            color: var(--text-white);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .status-window {
+            width: 650px;
+            background: var(--window-bg);
+            border: 2px solid var(--border-gold);
+            padding: 20px;
+            box-shadow: 0 0 40px rgba(0, 242, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        h2 {
+            color: var(--border-gold);
+            font-size: 1rem;
+            border-left: 4px solid var(--border-gold);
+            padding-left: 10px;
+            margin: 15px 0 8px 0;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .section {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+
+        /* ปรับข้อมูลตัวละครให้ชิดกัน */
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px; /* ลดระยะห่างระหว่างบรรทัด */
+        }
+
+        .info-item {
+            display: flex;
+            font-size: 0.95rem;
+        }
+
+        .label { color: var(--text-cyan); width: 80px; flex-shrink: 0; }
+        .val-text { color: var(--text-white); }
+
+        /* HP & MP ต่อกันแนวตรง */
+        .vital-bar {
+            display: flex;
+            gap: 25px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-weight: bold;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 6px 0;
+        }
+
+        .stat-label { color: var(--text-cyan); width: 120px; font-size: 0.9rem; }
+        .stat-control { display: flex; align-items: center; gap: 6px; }
+
+        input { background: #000; border: 1px solid #444; color: #fff; text-align: center; padding: 2px; border-radius: 2px; }
+        .add-amount-input { width: 35px; color: var(--point-green); }
+        .equip-input { width: 45px; border-color: var(--equip-purple); }
+        .percent-input { width: 45px; border-color: var(--percent-orange); color: var(--percent-orange); }
+
+        button {
+            background: transparent;
+            color: var(--border-gold);
+            border: 1px solid var(--border-gold);
+            cursor: pointer;
+            padding: 0 6px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        button:hover:not(:disabled) { background: var(--border-gold); color: black; }
+        button.btn-minus { color: var(--accent-red); border-color: var(--accent-red); }
+
+        .input-level {
+            background: transparent;
+            border: 1px solid var(--text-cyan);
+            color: var(--point-green);
+            width: 70px;
+            font-weight: bold;
+        }
+
+        .points-box {
+            text-align: center;
+            color: var(--point-green);
+            border: 1px dashed var(--point-green);
+            padding: 5px;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .total-val { font-weight: bold; min-width: 45px; text-align: right; color: #fff; font-size: 1rem; }
+    </style>
+</head>
+<body>
+
+<div class="status-window">
+    <h2>[ ข้อมูลตัวละคร ]</h2>
+    <div class="section">
+        <div class="info-list">
+            <div class="info-item"><span class="label">ชื่อ :</span> <span class="val-text">โอม</span></div>
+            <div class="info-item"><span class="label">อายุ :</span> <span class="val-text">15 ปี</span></div>
+            <div class="info-item"><span class="label">เพศ :</span> <span class="val-text">ชาย</span></div>
+            <div class="info-item"><span class="label">เผ่า :</span> <span class="val-text">มนุษย์</span></div>
+            <div class="info-item"><span class="label">อาชีพ :</span> <span class="val-text">จักรพรรดินักฆ่า</span></div>
+            <div class="info-item"><span class="label">แรงค์ :</span> <span style="color:red; font-weight:bold;">SSS</span></div>
+            <div class="info-item">
+                <span class="label">เลเวล :</span> 
+                <input type="number" class="input-level" id="levelInput" value="1" min="1" onchange="changeLevel(this.value)">
+            </div>
+            
+            <div class="vital-bar">
+                <div><span style="color:var(--hp-color)">HP :</span> <span id="hpDisplay">100</span></div>
+                <div><span style="color:var(--mp-color)">MP :</span> <span id="mpDisplay">100</span></div>
+                <div style="font-size: 0.9rem; color: #888;">Exp: <span id="expDisplay">0/100</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="points-box">แต้มจัดสรร : <span id="statPoints">10</span></div>
+
+    <h2>[ ค่าสถานะ ]</h2>
+    <div class="section">
+        <div style="display: flex; justify-content: flex-end; gap: 15px; font-size: 0.7rem; color: #666; margin-bottom: 5px; padding-right: 5px;">
+            <span>สุทธิ</span><span>อัปแต้ม</span><span>อุปกรณ์</span><span>โบนัส%</span>
+        </div>
+        <div id="statsContainer"></div>
+    </div>
+</div>
+
+<script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSfx(f, type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'triangle';
+        osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+    }
+
+    function speak(text) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = 'th-TH'; msg.pitch = 1.8; msg.rate = 1.2;
+        window.speechSynthesis.speak(msg);
+    }
+
+    const baseStats = { strength: 10, stamina: 10, defense: 6, speed: 10, perception: 10, mana: 10, magicPower: 3, luck: 15 };
+    let currentLevel = 1;
+    let allocatedPoints = { strength: 0, stamina: 0, defense: 0, speed: 0, perception: 0, mana: 0, magicPower: 0, luck: 0 };
+    let equipmentPoints = { strength: 0, stamina: 0, defense: 0, speed: 0, perception: 0, mana: 0, magicPower: 0, luck: 0 };
+    let percentBonus = { strength: 0, stamina: 0, defense: 0, speed: 0, perception: 0, mana: 0, magicPower: 0, luck: 0 };
+    let remainingPoints = 10;
+
+    function calculateStats() {
+        const lvGain = currentLevel - 1;
+        const statsData = [
+            { label: "ความแข็งแกร่ง", key: "strength", base: baseStats.strength + lvGain },
+            { label: "ความอึด", key: "stamina", base: baseStats.stamina + lvGain },
+            { label: "ป้องกัน", key: "defense", base: baseStats.defense + lvGain },
+            { label: "ความเร็ว", key: "speed", base: baseStats.speed + (lvGain * 2) },
+            { label: "รับรู้", key: "perception", base: baseStats.perception + (lvGain * 2) },
+            { label: "มานา", key: "mana", base: baseStats.mana + lvGain },
+            { label: "พลังเวท", key: "magicPower", base: baseStats.magicPower + lvGain },
+            { label: "โชค", key: "luck", base: baseStats.luck + lvGain }
+        ];
+
+        const finalStats = {};
+        statsData.forEach(item => {
+            const sum = item.base + allocatedPoints[item.key] + equipmentPoints[item.key];
+            finalStats[item.key] = Math.floor(sum * (1 + (percentBonus[item.key] / 100)));
+        });
+
+        renderStats(statsData, finalStats);
+        document.getElementById('hpDisplay').innerText = (finalStats.stamina * 10).toLocaleString();
+        document.getElementById('mpDisplay').innerText = (finalStats.mana * 10).toLocaleString();
+        document.getElementById('expDisplay').innerText = `0/${(currentLevel * 100).toLocaleString()}`;
+    }
+
+    function renderStats(statsData, finalStats) {
+        const container = document.getElementById('statsContainer');
+        container.innerHTML = '';
+        statsData.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'stat-row';
+            div.innerHTML = `
+                <span class="stat-label">${item.label}</span>
+                <div class="stat-control">
+                    <span class="total-val">${finalStats[item.key]}</span>
+                    <input type="number" class="add-amount-input" id="amt-${item.key}" value="1">
+                    <button onclick="modifyStat('${item.key}','add')">+</button>
+                    <button class="btn-minus" onclick="modifyStat('${item.key}','sub')">-</button>
+                    <input type="number" class="equip-input" value="${equipmentPoints[item.key]}" onchange="updateVal('${item.key}',this.value,'equip')">
+                    <input type="number" class="percent-input" value="${percentBonus[item.key]}" onchange="updateVal('${item.key}',this.value,'percent')">
+                </div>
+            `;
+            container.appendChild(div);
+        });
+        document.getElementById('statPoints').innerText = remainingPoints.toLocaleString();
+    }
+
+    function changeLevel(v) {
+        const lv = parseInt(v) || 1;
+        if (lv > currentLevel) speak("เลเวลอัป");
+        currentLevel = lv;
+        remainingPoints = 10 + ((currentLevel - 1) * 5);
+        for (let k in allocatedPoints) allocatedPoints[k] = 0;
+        calculateStats();
+    }
+
+    function modifyStat(k, t) {
+        const a = parseInt(document.getElementById(`amt-${k}`).value) || 0;
+        if (t === 'add') {
+            const add = Math.min(a, remainingPoints);
+            allocatedPoints[k] += add; remainingPoints -= add;
+            playSfx(1200);
+        } else {
+            const sub = Math.min(a, allocatedPoints[k]);
+            allocatedPoints[k] -= sub; remainingPoints += sub;
+            playSfx(600);
+        }
+        calculateStats();
+    }
+
+    function updateVal(k, v, t) {
+        const val = parseInt(v) || 0;
+        if (t === 'equip') { equipmentPoints[k] = val; speak("สวมใส่สำเร็จ"); playSfx(1500,'square'); }
+        else { percentBonus[k] = val; speak("เสริมพลังสำเร็จ"); playSfx(1800); }
+        calculateStats();
+    }
+
+    calculateStats();
+</script>
+</body>
+</html>
